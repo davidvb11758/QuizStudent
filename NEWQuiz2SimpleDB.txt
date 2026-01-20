@@ -1,0 +1,189 @@
+create a db structure for a simple item question & answer to be used with a wordpress site.
+Student (wordpress user) will answer an item.
+the db should have tables for items, multiple choice options, student's responses.
+use database prefix  wp3a_
+use table prefix  lms_quiz2_
+include foreign keys and indexes
+the userid associated with a user & their responses is the same as in the wordpress user table
+student responses to items will be stored along with the points given
+the response will be scored for correct or incorrect (1 point or 0 points)
+use ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+use bigint(20)
+use int(11) instead of default int
+
+
+write a simple js and html and php web app that will be used with Wordpress and GeneratePress premium and GenerateBlocks Pro version 2.3.
+This application should be a simple quiz item for a multiple choice item with 2 or more options.
+Allow the user to select a single response.
+Score the response.
+Store the response in the database along with the student's user_id and item_id, response_id and score.
+This needs to work with windows desktop browsers and iOS and android tablets and phones.
+Make the app responsive.
+Allow the user to submit an answer multiple times.  Keep each attempt in the database with an attempt counter and date-timestamp.
+Make this so it can be called with a shortcode with parameters: user_id, item_id.
+
+
+
+
+
+-- Create the single_choice item directly under the test (sequence 1)
+INSERT INTO `wp3a_lms_items` (`prompt`, `footnote`, `max_score`, `metadata_json`)
+VALUES ('What animal has 4 legs?', NULL, 1.00, NULL);
+SET @item_id := LAST_INSERT_ID();
+
+-- Define options (a) dog (b) spider (c) bird (d) fish
+-- Only 'dog' is correct
+INSERT INTO `wp3a_lms_item_options` (`item_id`, `sequence`, `content`, `is_correct`)
+VALUES
+(@item_id, 1, 'dog', 1),
+(@item_id, 2, 'spider', 0),
+(@item_id, 3, 'bird', 0),
+(@item_id, 4, 'fish', 0);
+
+Enhance this project to have testlets (a small group of items).
+Items can belong to 0 or more testlets.
+A testlet will appear on the wordpress screen and the student can move forward/back to see/answer the items.
+With each item, the student can still click Submit Answer to score that item.
+If the student gets the item wrong, please provide a Retry button.  The retry button will reset the item to it's default state.
+If the student gets the item correct, do not display the Retry button.
+Please reduce the size of the feedback section after the student clicks Submit Answer.
+When incorrect, Provide a small reply "X Sorry that is incorrect" (with a red X icon.  And text in red.)
+When correct, Provide a small reply "CheckMark  Correct!" (with a green checkmark icon.  And text in green.)
+
+
+after user submits answer and the answer is incorrect, do not display the correct option in green.  Do not indicate what the correct option is. 
+After user submits answer remove the section at the bottom about previous attempts, the count, and the outcome of each attempt.
+When I click next to advance to the next question, be sure the button for "submitting..." (which is grayed out) changes to Submit Answer text and the button is disabled.
+If the item was previously answered, then retain the indication the user got the item correct or incorrect.
+If the item has not yet been answered, then display the item in it's initial default state.
+With the testlet, do not display top section which includes title of the test, test description, item count to the bottom of the testlet (between the Previous and Next buttons).
+Remove the green border around the "Checkmark  Correct!" text. Make this a simple single line of text.
+Remove the red border around the "X Sorry that is incorrect" text. Make this a simple single line of text.
+Tighten up the spacing between the item prompt, the options, the Submit Answer, correct/incorrect response and the Previous/Next buttons.
+do not generate MD files for:
+* testlet_ehnancement_summary.md
+* Testlet_quick_state.md
+* updated_usage_examples.md
+* Usage_examples.md
+* before_after_comparison.md
+* readme.md
+DO create the installation.md file.
+
+When I click retry, please reset the item to it's initial state (no option selected, feedback correct/incorrect removed). And allow me to select an option, again.
+Remove the box around each option to tighten up the vertical spacing.
+Below the Previous/Next buttons remove the horizontal rule line & white space.
+Please make the button size a little smaller for:
+* Submit Answer
+* Previous
+* Next
+* Retry
+do not generate MD files for:
+* testlet_ehnancement_summary.md
+* Testlet_quick_state.md
+* updated_usage_examples.md
+* Usage_examples.md
+* before_after_comparison.md
+* readme.md
+DO create the installation.md file.
+
+
+after an items has been scored, keep the current option selected, continue to display the feedback.  Do this even when the user clicks previous or next.
+Ensure feedback text only displays when an option is shown as selected.
+Each time the shortcode to launch a testlet is started, ensure that all items are reset to the default state.
+Each time the shortcode to launch an item is started, ensure the item is reset to the default state.
+do not generate MD files for:
+* testlet_ehnancement_summary.md
+* Testlet_quick_state.md
+* updated_usage_examples.md
+* Usage_examples.md
+* before_after_comparison.md
+* readme.md
+DO create the installation.md file.
+
+The previous fixes worked. 
+However, please fix: Each time the shortcode to launch a testlet is started, ensure that all items within the testlet are reset to the default state. (no option selected, no feedback, and the user is able to select an option).  Note: the first item of the testlet does get reset, but the subsequent items currently retain/display their previous feedback and the item must be reset.
+do not generate MD files for:
+* testlet_ehnancement_summary.md
+* Testlet_quick_state.md
+* updated_usage_examples.md
+* Usage_examples.md
+* before_after_comparison.md
+* readme.md
+DO create the installation.md file.
+
+Add a new item type of text entry. The item consists of a prompt and a text entry box which can hold up to 1000 chars (it is okay for the text entry box to scroll vertically).
+When the user submits their answer, store the response in the database.
+Since this is a text response there is no correct or incorrect answer; the points given will be 0. Provide the feedback "Response was submitted."
+Do not provide a Retry button.
+Generate a sample item: "Please reflect on Process vs Outcome."
+Add this new item as item #3 to previously created testlet.
+Retain and redisplay the user's response when they navigate next/previous.
+* testlet_ehnancement_summary.md
+* Testlet_quick_state.md
+* updated_usage_examples.md
+* Usage_examples.md
+* before_after_comparison.md
+* readme.md
+DO create the installation.md file.
+
+Add a new item type of multiple choice with multiple selection (mc-multi-select).
+Scoring will be 1 point when they match all of the correct options.
+Scoring will be 0 points when they do not match all of the correct options.
+when the item is scored, provide the feedback "Checkmark  Correct!" when they match all the correct options; and disable the submit button.
+Otherwise, provide the feedback "X Sorry that is incorrect"; do not indicate which options are correct and incorrect. Enable the Retry button.
+When they click Retry: keep the currently selected options selected, enable the Submit Answer button, remove the "X Sorry..." feedback text.
+Please create a 6 option sample mc-multi-select item. And add it to the existing testlet.
+Retain and redisplay the user's response when they navigate next/previous.
+* testlet_ehnancement_summary.md
+* Testlet_quick_state.md
+* updated_usage_examples.md
+* Usage_examples.md
+* before_after_comparison.md
+* readme.md
+DO create the installation.md file.
+
+Add field item_category to Items as char 20. This is a unique identifier which the item creator will enter.
+Add field testlet_category to testlets as char 20. This is a unique identifier which the testlet creator will enter.
+When a student submits an answer and the system writes the response(s) to the database, also write the item_category and write the testlet_category when the student answered the item as part of a testlet (otherwise the testlet_category will be null in the responses table).
+Do not create the MD files for:
+* testlet_ehnancement_summary.md
+* Testlet_quick_start.md
+* updated_usage_examples.md
+* Usage_examples.md
+* before_after_comparison.md
+* readme.md
+DO create the installation.md file.
+
+modify the schema:
+wp3a_lms_quiz2_items table
+* add field  question_description as char(100)
+update documentation
+
+= = = = 
+After release to prod on 10/17/25
+
+I HAVE REVERTED THIS CODE BACK TO THE 10/17/2025 VERSION.
+ADD A NEW FEATURE FOR THE TEXT ENTRY ITEM.
+CONFIGURATION RQMTS:
+* ALLOW A TEXT ENTRY ITEM TO HAVE UP TO 4 SEPARATE TEXT ENTRY BOXES WITHIN THE SAME ITEM.
+* CONFIGURE SO EACH TEXT ENTRY HAS A SEPARATE PROMPT.
+* CONFIGURE SO THE PROMPT WILL SUPPORT HTML RENDERING SUCH AS BOLD, ITALICS, UNDERLINE, TEXT SIZE, FONT
+* CONFIGURE SO THE PROMPT CAN BE ABOVE THE TEXT ENTRY BOX OR TO THE LEFT.  
+* CONFIGURE SO EACH TEXT ENTRY BOX CAN BE REQUIRED OR OPTIONAL FOR THE USER TO COMPLETE (WHEN THE STUDENT TAKES THE TEST)
+* STORE THE CONFIGURATION IN A JSON FIELD
+
+IMPLEMENTATION REQUIREMENTS WHEN THE STUDENT IS TAKING TESTLET OR ITEM IN THE DELIVERY SYSTEM:
+* ALLOW THE ITEM TO HAVE UP TO 4 SEPARATE TEXT ENTRY BOXES WITHIN THE SAME ITEM.
+* CONFIGURE SO EACH TEXT ENTRY HAS A SEPARATE PROMPT.
+* CONFIGURE SO THE PROMPT WILL SUPPORT HTML RENDERING SUCH AS BOLD, ITALICS, UNDERLINE, TEXT SIZE, FONT
+* CONFIGURE SO THE PROMPT CAN BE ABOVE THE TEXT ENTRY BOX OR TO THE LEFT.  
+  WHEN THE PROMPT IS TO THE LEFT, MAKE THIS A COLUMN AND HORIZONTALLY ALIGN THE TOP OF THE PROMPT WITH THE TOP OF THE TEXT ENTRY BOX
+* WHAN A USER SUBMITS THEIR ANSWER BUT A REQUIRED TEXT ENTRY BOX IS EMPTY, DISPLAY AN ERROR MESSAGE AND DO NOT STORE THE TEXT INTO THE DATABASE
+* WHEN WRITING THE TEXT TO THE DATA BASE, COMBINE ALL TEXT ENTRIES INTO THE EXISTING TEXT_RESPONSE FIELD.
+  HOWEVER, PREFACE THE TEXT FROM EACH TEXT ENTRY USING [ENTRY 1], [ENTRY 2], ETC WHEN IT IS WRITTEN TO THE DATABASE
+NOTE: ITEM CREATION AND EDITTING AND RESPONSE VIEWING WILL BE HANDLED BY A DIFFERENT ADMIN APPLICATION.
+
+PLESE FIX:
+* WHEN DISPLAYING A MULTI-TEXT ENTRY ITEM, ENSURE THE RED "*" ONLY DISPLAYS WHEN THE ITEMS IS REQUIRED.
+* WHEN DISPLAYING AN ITEM'S PROMPT AND ALL TEXT RENDERED ON THE SCREEN WHICH CONTAINS AN APOSTROPHE, THE SYSTEM IS DISPLAYING A \ BEFORE THE APOSTROPHE.  THIS OCCURS FOR ALL QUESTION_TYPES.
+

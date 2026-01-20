@@ -1,0 +1,329 @@
+<!-- START: Drag & Drop Quiz — 2-column layout, gray objects, auto-restore labels -->
+<style>
+  .dd-quiz {
+    max-width: 1200px;
+    margin: 1rem auto;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .dd-source {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .dd-item {
+    width: 280px;
+    min-height: 60px;
+    border: 2px solid #444;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e0e0e0; /* light gray */
+    font-weight: 600;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    padding: 0.8rem;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .dd-dropzones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    width: 100%;
+  }
+
+  .dd-dropzone {
+    min-height: 200px;
+    border: 2px solid #cfcfcf; /* solid gray */
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    background: #fff9c4; /* pale yellow */
+    color: #444;
+    font-weight: 700;
+    box-sizing: border-box;
+    padding: 1rem;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  .dd-dropzone .dd-item {
+    width: 100%;
+    max-width: none;
+    margin: 0.3rem 0;
+    font-size: 13px;
+    padding: 0.6rem;
+    min-height: 50px;
+  }
+  .dd-dropzone.correct { border: 2px solid #2e7d32; }
+  .dd-dropzone.incorrect { border: 2px solid #c62828; }
+
+  .dd-dropzone h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 22px;
+    font-weight: bold;
+    color: #333;
+  }
+
+  /* Ghost shown while dragging */
+  .dd-ghost {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0.88;
+    transform: translate(-50%,-50%);
+    z-index: 10000;
+    width: 280px;
+    min-height: 60px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    border: 2px solid #444;
+    background: #e0e0e0;
+    padding: 0.8rem;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  /* Controls + result span across full width */
+  .dd-footer {
+    margin-top: 1rem;
+  }
+
+  .dd-controls { display:flex; gap:0.5rem; flex-wrap:wrap; }
+  .dd-controls button {
+    padding:0.45rem 0.8rem;
+    border-radius:8px;
+    border:1px solid #888;
+    background:#fff;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .dd-controls button.primary { background:#1976d2; color:#fff; border-color:#145ea6; }
+
+  #result {
+    margin-top:0.5rem;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  #result.correct { color:#2e7d32; }
+  #result.incorrect { color:#c62828; }
+
+  @media (max-width:900px) {
+    .dd-source { grid-template-columns: repeat(2, 1fr); }
+    .dd-dropzones { grid-template-columns: 1fr; }
+  }
+  
+  @media (max-width:600px) {
+    .dd-source { grid-template-columns: 1fr; }
+    .dd-item, .dd-ghost { width: 240px; }
+  }
+</style>
+
+<div class="dd-quiz" aria-live="polite">
+  <!-- Top section: draggable statements in 3 columns -->
+  <div class="dd-source" id="source">
+    <!-- Statements will be dynamically added here -->
+  </div>
+
+  <!-- Bottom section: dropzones in 2 columns -->
+  <div class="dd-dropzones" id="dropzones">
+    <div class="dd-dropzone" data-accept="process">
+      <h3>Process Category</h3>
+    </div>
+    <div class="dd-dropzone" data-accept="outcome">
+      <h3>Outcome Category</h3>
+    </div>
+  </div>
+
+  <!-- Footer: controls and result -->
+  <div class="dd-footer">
+    <div class="dd-controls">
+      <button id="check" class="primary">Check Answers</button>
+    </div>
+    <div id="result" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const source = document.getElementById('source');
+  const dropzones = Array.from(document.querySelectorAll('.dd-dropzone'));
+  const resultEl = document.getElementById('result');
+  const checkBtn = document.getElementById('check');
+
+  // Statement data
+  const statementsData = [
+    { text: "I messed up my one time to score a goal - I ruined everything.", category: "outcome" },
+    { text: "It was a bad weekend because we lost our game.", category: "outcome" },
+    { text: "I visualized myself hitting the ball with the correct technique so I could stay calm and consistent.", category: "process" },
+    { text: "I got subbed out.", category: "outcome" },
+    { text: "I focused on holding my hand firmly on all my serves today.", category: "process" },
+    { text: "I scored an awesome goal.", category: "outcome" },
+    { text: "I gave 100% effort on every play, no matter the score.", category: "process" },
+    { text: "I practiced my corner kicks for 20 minutes every day this week.", category: "process" },
+    { text: "We beat our rival team.", category: "outcome" },
+    { text: "Even after a mistake, I stayed confident and focused on the next play.", category: "process" },
+    { text: "I won a medal!", category: "outcome" },
+    { text: "I hit the ball out of bounds.", category: "outcome" },
+    { text: "Today my play might have been a bit off, but I focused on being positive with myself and took deep breaths.", category: "process" }
+  ];
+
+  let dragged = null;
+  let ghost = null;
+  let dragStartParent = null;
+
+  function createStatementElement(text, category) {
+    const div = document.createElement('div');
+    div.className = 'dd-item';
+    div.textContent = text;
+    div.dataset.value = category;
+    div.setAttribute('role', 'button');
+    div.setAttribute('tabindex', '0');
+    return div;
+  }
+
+  function restoreTitle(dz){
+    const accept = dz.dataset.accept;
+    const h3 = dz.querySelector('h3');
+    
+    if (accept === 'process') {
+      h3.textContent = 'Process Category';
+    } else if (accept === 'outcome') {
+      h3.textContent = 'Outcome Category';
+    }
+  }
+
+  function resetStyles(){
+    dropzones.forEach(d => d.classList.remove('correct','incorrect'));
+    resultEl.textContent = '';
+    resultEl.className = '';
+  }
+
+  // Create and add statement elements
+  statementsData.forEach(statement => {
+    const element = createStatementElement(statement.text, statement.category);
+    source.appendChild(element);
+  });
+
+  const items = Array.from(document.querySelectorAll('.dd-item'));
+
+  items.forEach(item => {
+    item.addEventListener('pointerdown', function(e){
+      dragStartParent = item.parentElement;
+      dragged = item;
+      try { item.setPointerCapture(e.pointerId); } catch (err) {}
+      ghost = item.cloneNode(true);
+      ghost.classList.add('dd-ghost');
+      document.body.appendChild(ghost);
+      moveGhost(e.clientX, e.clientY);
+    });
+
+    item.addEventListener('pointermove', function(e){
+      if (!ghost) return;
+      moveGhost(e.clientX, e.clientY);
+    });
+
+    item.addEventListener('pointerup', function(e){
+      if (!dragged) return;
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const dz = under ? under.closest('.dd-dropzone') : null;
+
+      if (dz) {
+        // If dragged from a dropzone, restore its label
+        if (dragStartParent && dragStartParent.classList && dragStartParent.classList.contains('dd-dropzone')) {
+          restoreTitle(dragStartParent);
+        }
+        dz.appendChild(dragged);
+      } else {
+        source.appendChild(dragged);
+        if (dragStartParent && dragStartParent.classList && dragStartParent.classList.contains('dd-dropzone')) {
+          restoreTitle(dragStartParent);
+        }
+        resetStyles();
+      }
+
+      if (ghost) { ghost.remove(); ghost = null; }
+      dragged = null;
+      dragStartParent = null;
+    });
+  });
+
+  function moveGhost(x,y){
+    if (!ghost) return;
+    ghost.style.left = x + 'px';
+    ghost.style.top  = y + 'px';
+  }
+
+  dropzones.forEach(dz => {
+    dz.addEventListener('click', (e) => {
+      // Only remove if clicking on a statement item, not the dropzone itself
+      if (e.target.classList.contains('dd-item')) {
+        source.appendChild(e.target);
+        resetStyles();
+      }
+    });
+  });
+
+  checkBtn.addEventListener('click', () => {
+    let correct = 0;
+    let total = 0;
+    
+    dropzones.forEach(dz => {
+      dz.classList.remove('correct','incorrect');
+      const required = dz.dataset.accept;
+      const placedItems = dz.querySelectorAll('.dd-item');
+      
+      if (placedItems.length > 0) {
+        let dropzoneCorrect = true;
+        placedItems.forEach(item => {
+          total++;
+          if (item.dataset.value === required) {
+            correct++;
+          } else {
+            dropzoneCorrect = false;
+          }
+        });
+        
+        if (dropzoneCorrect && placedItems.length > 0) {
+          dz.classList.add('correct');
+        } else {
+          dz.classList.add('incorrect');
+        }
+      }
+    });
+
+    // Check for statements still in source
+    const remainingInSource = source.querySelectorAll('.dd-item').length;
+    total += remainingInSource;
+
+    if (correct === statementsData.length && remainingInSource === 0) {
+      resultEl.className = 'correct';
+      resultEl.textContent = '✅ All correct! You have correctly categorized all statements.';
+    } else {
+      resultEl.className = 'incorrect';
+      resultEl.textContent = `❌ Some answers are incorrect. ${correct}/${statementsData.length} correct.`;
+    }
+  });
+
+  dropzones.forEach(restoreTitle);
+})();
+</script>
+<!-- END -->

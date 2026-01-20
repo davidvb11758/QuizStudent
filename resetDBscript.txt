@@ -1,0 +1,8 @@
+drop table wp3a_lms_quiz2_responses;
+drop table wp3a_lms_quiz2_options;
+drop table wp3a_lms_quiz2_draggable_objects;
+drop table wp3a_lms_quiz2_dropzones;
+drop table wp3a_lms_quiz2_dragdrop_config;
+drop table wp3a_lms_quiz2_testlet_items;
+drop table wp3a_lms_quiz2_testlets;
+drop table wp3a_lms_quiz2_items;
